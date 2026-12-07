@@ -1,5 +1,6 @@
 {
   "id": "jeem",
+  "origin": "jeem",
   "name": "Jeem",
   "short_name": "Jeem",
   "description": "Install KaiOS application packages from a computer or from this phone.",

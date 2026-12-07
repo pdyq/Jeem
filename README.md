@@ -1,108 +1,184 @@
 # Jeem
 
-Jeem is a KaiOS 3 package sideloader for QVGA phones. It uses the phone's
-`AppsManager` service directly and does not invoke `appscmd`, Sideload, or
-Flipfull.
+<img src="icons/logo.png" width="128" height="128" alt="Jeem logo">
 
-There are two install paths:
+Jeem is a KaiOS 3 package sideloader for portrait QVGA phones. It installs an
+application ZIP kept on the phone, or one staged from a computer, by talking to
+the phone's `AppsManager` service directly. It does not invoke `appscmd`,
+Sideload, or Flipfull.
 
-- **From computer:** the Jeem relay at `jeem.pdyq.fyi` (source in the
-  `server/` submodule) accepts a ZIP and returns a four-digit code. The phone
-  looks up the code and passes the update manifest URL to AppsManager.
-- **From this phone:** Jeem reads a local ZIP, validates its manifest, applies a
-  signature *test fixture* when needed, and serves the package from a short-lived
-  loopback HTTP server so AppsManager can download it.
+The hosted installer and staging page is **[jeem.pdyq.fyi](https://jeem.pdyq.fyi)**.
+
+> **Ethical disclosure:** Jeem is completely vibe-coded with AI assistance.
+> Review the source, behavior, and third-party licensing before relying on it
+> for production use.
+
+<table>
+  <tr>
+    <td align="center"><img src="docs/screenshots/phone.png" width="240" alt="Phone tab with local ZIP packages" /><br /><sub>Phone</sub></td>
+    <td align="center"><img src="docs/screenshots/remote.png" width="240" alt="Remote tab with server address and code" /><br /><sub>Remote</sub></td>
+    <td align="center"><img src="docs/screenshots/picker.png" width="240" alt="Choose ZIP list" /><br /><sub>Choose ZIP</sub></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/screenshots/settings.png" width="240" alt="Settings with light theme and purple accent" /><br /><sub>Settings</sub></td>
+    <td align="center"><img src="docs/screenshots/settings-dark.png" width="240" alt="Settings with dark theme and pink accent" /><br /><sub>Dark theme</sub></td>
+    <td align="center"><img src="docs/screenshots/accent-picker.png" width="240" alt="Accent color picker" /><br /><sub>Accent color</sub></td>
+  </tr>
+</table>
+
+## Features
+
+- Two install paths: from a ZIP on the phone, or from a computer through the
+  [Jeem relay](https://jeem.pdyq.fyi).
+- **Phone** tab: automatically scans the phone's `sdcard` DeviceStorage volumes
+  for `.zip` files, lists them in a full-screen picker, validates the root
+  `manifest.webmanifest`, applies the test signature fixture when needed, and
+  serves the package from a short-lived loopback HTTP server.
+- **Remote** tab: looks up a four-digit code staged on the relay and installs
+  the package through AppsManager over the local network.
+- **Info** tab: checks AppsManager, the loopback server, and the ZIP/signing
+  tools, and opens Settings.
+- Settings screen with light and dark themes and nine accent colors: red,
+  orange, yellow, green, aqua, blue, purple, pink, and monochrome. Theme changes
+  preview immediately; accent changes open a swatch picker, and Save persists
+  both.
+- Native QVGA layout for 240x320 KaiOS 3.x devices, with a focus model driven
+  by softkeys and the D-pad.
+
+## Install Jeem from the website
+
+<img src="docs/screenshots/relay.png" width="720" alt="Jeem relay staging page with a staged package and four-digit code">
+
+1. Open **[jeem.pdyq.fyi](https://jeem.pdyq.fyi)** in the KaiOS browser.
+2. Select **Install Jeem**.
+3. If the browser exposes `navigator.mozApps.installPackage`, accept the install
+   prompt and wait for AppsManager to finish.
+4. If the page instead shows **Finish installation**, select **Open System Page**,
+   then type these commands in the System page's address bar, in order:
+
+   ```text
+   javascript:document.createElement('script')
+   javascript:document.write(name)
+   ```
+
+   The second command starts the JScalated loader staged by the page. Return to
+   Jeem when it finishes.
+
+Keep the phone online during installation. The hosted installer downloads the
+test-signed build from the [latest GitHub release](https://github.com/pdyq/Jeem/releases/latest);
+the GitHub release also publishes an unsigned `Jeem.zip` for people who sign
+packages themselves. The System-page path requires a KaiOS 3.x build affected by
+the JScalated vulnerability, and the firmware must accept the test signature.
+The relay can also be run locally; see [`server/README.md`](server/README.md).
+
+## Install a package
+
+### From the computer
+
+1. Connect the computer and phone to the same Wi-Fi network.
+2. On the computer, open **[jeem.pdyq.fyi](https://jeem.pdyq.fyi)** (or run the
+   relay locally; see below).
+3. Drop an application ZIP on the page and select **Stage package**.
+4. Note the **address** and four-digit **code**.
+5. On the phone, open **Jeem** and go to the **Remote** tab. Enter the address
+   and code, then press **Install**.
+
+Codes last ten minutes by default. The relay applies the same test signature
+fixture as the app. The phone talks to the relay's LAN address, so both devices
+must be on the same network for this path.
+
+### From the phone
+
+1. Copy an application ZIP to a volume the phone exposes as `sdcard` (internal
+   storage or an SD card, depending on firmware).
+2. Open **Jeem**. The **Phone** tab is the default and scans storage
+   automatically.
+3. Press **Open** to see the full-screen ZIP list and choose a package, or press
+   **Install** after a package is selected.
+4. Jeem reads and validates the root manifest, rebuilds the ZIP with
+   `META-INF/manifest.mf`, `zigbert.sf`, and `zigbert.rsa` if it is unsigned,
+   starts a loopback HTTP server on `127.0.0.1:8765` (or the next available
+   port), and calls AppsManager's `installPackage`.
+
+The scanner uses `device-storage:sdcard`. If a ZIP on internal storage is
+missing from the list, move it to a volume the firmware exposes as `sdcard`, or
+use the computer flow. The app must remain open while the package downloads.
+The local server is stopped when you leave Jeem, when an install fails, or after
+a short grace period following success. The initial in-app limit is 32 MiB of
+uncompressed contents; larger packages should use the computer flow.
+
+The loopback server uses the legacy `navigator.mozTCPSocket.listen` API. Some
+firmware builds do not expose it or do not grant `tcp-socket`; the **Info** tab
+checks the API and loopback server automatically. This API creates a
+`TCPServerSocket`, which may bind all interfaces, not only loopback. The update
+path is stable for a given app so AppsManager can associate updates, but it is
+not a security boundary. Stop the server when finished.
 
 ## Requirements
 
 - KaiOS 3.x, portrait QVGA (240x320), `webapps-manage` and `tcp-socket`
   permissions.
-- Python 3.10 or newer on the computer for the build/sign scripts and relay.
+- Python 3.10 or newer for the build/sign scripts and relay.
 - Node.js is only needed for the JavaScript tests.
-- The phone and computer must reach each other over the same network.
+- The phone and computer must reach each other over the same network for the
+  computer flow.
 
 ## Build and check
 
 ```sh
+git clone --recurse-submodules https://github.com/pdyq/Jeem.git
 cd Jeem
-git submodule update --init   # fetch the relay in server/
 ./local/check.sh
 ./local/build.sh
 ```
 
-`local/build.sh` writes `dist/Jeem.zip`. The installable vhost can serve that
-ZIP directly, or apply the test fixture first:
+`local/build.sh` writes `dist/Jeem.zip`. To apply the test signature fixture:
 
 ```sh
 ./local/sign.sh
 ```
 
-That creates `dist/Jeem-signature-fixture.zip`.
+That writes `dist/Jeem-signature-fixture.zip`.
 
-## Computer flow
+## Controls
 
-The relay lives in the `server/` submodule
-([`pdyq/jeem-server`](https://github.com/pdyq/jeem-server)) and runs on port `8002`:
+| Screen | Left softkey | OK / Center | Right softkey | Back |
+| --- | --- | --- | --- | --- |
+| Phone | - | Open ZIP list | Install | - |
+| Choose ZIP | Back | Select | Rescan | Phone |
+| Remote | Clear | Edit field | Install | - |
+| Info | - | Check | Settings | - |
+| Settings | Back | Select | Save | cancel |
+| Accent color | Back | Select | - | close picker |
 
-```sh
-cd server
-./run.sh
-```
+Left/Right switch the Remote, Phone, and Info tabs. Up/Down move in lists. In the
+Remote tab, OK edits the focused field; Enter finishes editing.
 
-Open `http://127.0.0.1:8002/` on the computer. The page:
+## Structure
 
-1. Detects KaiOS. On a KaiOS browser it offers the Jeem app install path.
-2. On desktop, accepts an `application.zip` and stages it.
-3. Shows the phone-facing LAN address, port, and four-digit code.
-
-Enter that address and code on Jeem's **Remote** tab. The phone and server must
-be on the same Wi-Fi network. Codes last ten minutes by default.
-
-The relay also exposes the staging HTTP API for the phone:
-
-| Route | Purpose |
-| --- | --- |
-| `GET /api/config` | LAN/public addresses, limits, release info |
-| `POST /api/stage` | Raw ZIP body; returns code and phone URLs |
-| `GET /api/apps/<code>` | Resolve an unexpired code |
-| `GET /apps/<namespace>/update.webmanifest` | Staged update manifest |
-| `GET /apps/<namespace>/application.zip` | Staged package |
-| `GET /jeem/update.webmanifest` | Jeem release manifest for KaiOS install |
-
-See `server/README.md` for tunnel setup and deployment details. The public site
-is intended to sit behind a Cloudflare Tunnel for `jeem.pdyq.fyi` pointing at
-`http://127.0.0.1:8002`. The relay is separate from `local/`; `local/` is only
-for building and signing the app.
-
-## Phone flow
-
-Open the **Phone** tab and wait for Jeem to scan the phone's `sdcard`
-DeviceStorage volumes. Press **Open** on the package row to choose a ZIP from the
-full-screen list. Press the left softkey (**Files**) to use the system file picker
-as a fallback on firmware whose file manager returns files to web apps. Wait for
-the manifest to be read, then press **Install**. Jeem:
-
-1. Reads and validates the root `manifest.webmanifest`.
-2. Rebuilds the ZIP with `META-INF/manifest.mf`, `zigbert.sf`, and `zigbert.rsa`
-   if it is unsigned.
-3. Starts a loopback HTTP server on `127.0.0.1:8765` (or the next available
-   port) and serves the package at a stable update URL.
-4. Calls AppsManager's `installPackage` with the update URL.
-
-The scanner uses `device-storage:sdcard`, which can cover both internal storage
-and SD cards depending on the firmware. If a ZIP on internal storage is missing
-from the list, move it to a volume the firmware exposes as `sdcard` or use the
-computer flow. The app must remain open while the package downloads. The local
-server is stopped when you leave Jeem, when an install fails, or after a short
-grace period following success. The initial in-app limit is 32 MiB of
-uncompressed contents; larger packages should use the computer flow.
-
-The loopback server uses the legacy `navigator.mozTCPSocket.listen` API. Some
-firmware builds do not expose it or do not grant `tcp-socket`; the **Info** tab
-checks the API and loopback server automatically. This API
-creates a `TCPServerSocket`, which may bind all interfaces, not only loopback.
-The update path is stable for a given app so AppsManager can associate updates,
-but it is not a security boundary. Stop the server when finished.
+- `css/` — app shell, lists, progress, dialogs, and the Settings screen.
+- `js/` — classic IIFE modules loaded in dependency order by `index.html`:
+  - `js/theme.js` — theme/accent persistence, applied before app boot.
+  - `js/ui.js` — focus manager, softkeys, toast, and dialog.
+  - `js/settings.js` — Settings navigation, accent picker, save, and cancel.
+  - `js/zip-manifest.js` — ZIP reading and manifest validation.
+  - `js/sign-zip.js` — in-app test signature fixture.
+  - `js/update-manifest.js` — update manifest construction.
+  - `js/errors.js` — user-facing error translations.
+  - `js/apps-manager.js` — AppsManager service client.
+  - `js/local-server.js` — loopback HTTP server.
+  - `js/local-install.js` — phone-local validation, signing, serving, and install.
+  - `js/lan-install.js` — relay lookup and computer-flow install.
+  - `js/device-storage.js` — DeviceStorage ZIP discovery.
+  - `js/app.js` — app orchestration, screen switching, and key routing.
+- `icons/` — generated KaiOS launcher assets.
+- `tools/` — icon and signature-fixture generators.
+- `vendor/` — `pdyq-kaios-ui` and `fflate`.
+- `local/` — build and signing scripts.
+- `server/` — the relay and website, a pinned submodule of
+  [`pdyq/jeem-server`](https://github.com/pdyq/jeem-server).
+- `tests/` — JavaScript tests for signing, serving, and storage discovery.
+- `docs/screenshots/` — README preview images.
 
 ## Signature fixture warning
 
@@ -124,6 +200,11 @@ the same embedded public fixture. Packages that need the fixture are labeled
 others accept a `URL` object; the helper retries only on a proven argument-type
 error. An `AppsServiceError` value is shown by its service code rather than an
 undefined `.message`.
+
+The hosted site's fallback loader is adapted from
+[JScalated](https://github.com/Garbagebuild/JScalated). It is carried in
+`window.name`, requires the System page, and still depends on the firmware
+accepting the test signature.
 
 ## Permissions
 
@@ -153,3 +234,17 @@ The relay has its own tests in `server/tests`.
 Device validation is still required for `mozTCPSocket.listen` and loopback
 download by AppsManager. The signed fixture has been accepted when installing
 Jeem itself on the test phone.
+
+## Credits and license
+
+- Sideloading approach and local signing/hosting reference:
+  [`kai-sideload`](https://github.com/Samenal-sys/kai-sideload).
+- System-page loader and AppsManager install flow on the website:
+  [`JScalated`](https://github.com/Garbagebuild/JScalated) (MIT, Copyright 2026
+  Samuel Erwin).
+- UI kit: [`pdyq-kaios-ui`](https://github.com/pdyq/pdyq-kaios-ui) (MIT).
+- ZIP library: [fflate](https://github.com/101arrowz/fflate) 0.8.2 (MIT).
+- The signature fixture is public CMS metadata, not a private key; see the
+  warning above.
+- See [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md) for third-party terms.
+- App source: [`LICENSE`](LICENSE) (MIT).

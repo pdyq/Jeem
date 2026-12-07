@@ -6,8 +6,8 @@
     var TABS = ['computer', 'phone', 'diagnostics'];
     var views = {};
     var state = {
-        view: 'computer',
-        returnView: 'computer',
+        view: 'phone',
+        returnView: 'phone',
         editing: null,
         file: null,
         fileInfo: null,
@@ -29,6 +29,7 @@
     var softkeys = new UI.Softkeys();
     var dialog = new UI.Dialog(focus, softkeys);
     var local = new global.JeemLocalInstall.LocalInstall();
+    var settings = null;
 
     function el(id) {
         return document.getElementById(id);
@@ -72,11 +73,13 @@
         if (state.view === 'computer') {
             softkeys.set({ left: 'Clear', center: 'Edit', right: 'Install' });
         } else if (state.view === 'phone') {
-            softkeys.set({ left: 'Files', center: 'Open', right: 'Install' });
+            softkeys.set({ left: '', center: 'Open', right: 'Install' });
         } else if (state.view === 'zipPicker') {
             softkeys.set({ left: 'Back', center: 'Select', right: 'Rescan' });
         } else if (state.view === 'diagnostics') {
-            softkeys.set({ left: '', center: state.diagRunning ? 'Checking' : 'Check', right: '' });
+            softkeys.set({ left: '', center: state.diagRunning ? 'Checking' : 'Check', right: 'Settings' });
+        } else if (state.view === 'settings') {
+            softkeys.set({ left: 'Back', center: 'Select', right: 'Save' });
         } else if (state.view === 'progress') {
             softkeys.set({ left: 'Back', center: '', right: '' });
         }
@@ -96,12 +99,17 @@
         var title = 'Jeem';
         if (name === 'progress') title = 'Installing';
         else if (name === 'zipPicker') title = 'Choose ZIP';
+        else if (name === 'settings') title = 'Settings';
         setText('header-title', title);
         renderSoftkeys();
         var initial = options.initial || initialFocus(name);
         focus.setContainer(views[name]);
         focus.setDefault(initial || null);
         if (initial) focus.focusElement(initial);
+        focus.externalKeyHandler = name === 'settings'
+            ? function (event) { return settings.handleKeyDown(event); }
+            : null;
+        if (name === 'settings') settings.show();
         if (name === 'phone') {
             renderPackageRow();
             if (!state.storageScanned && !state.storageBusy) scanStorage();
@@ -150,6 +158,10 @@
             }
             if (!state.installPending) local.stop();
             showView(state.returnView || 'computer');
+            return;
+        }
+        if (state.view === 'settings') {
+            settings.cancel();
             return;
         }
         if (state.view === 'zipPicker') {
@@ -274,7 +286,7 @@
         } else if (state.storageBusy) {
             detail = 'Scanning...';
         } else if (state.storageScanned) {
-            detail = 'Use Files to add one';
+            detail = 'No ZIPs on this phone.';
         }
         setText('package-title', title);
         setText('package-detail', detail);
@@ -448,21 +460,6 @@
             toast.show(mapped.message);
             focus.refresh();
         });
-    }
-
-    function handleZipFile() {
-        var input = el('zip-file');
-        var file = input && input.files && input.files[0];
-        if (input) input.value = '';
-        if (!file) return;
-        state.storageSelected = null;
-        renderStorageList();
-        loadZipFile(file);
-    }
-
-    function openSystemPicker() {
-        var input = el('zip-file');
-        if (input) input.click();
     }
 
     function openZipPicker() {
@@ -646,6 +643,8 @@
             else scanStorage();
         } else if (state.view === 'diagnostics') {
             checkAll();
+        } else if (state.view === 'settings') {
+            settings.activate();
         }
     }
 
@@ -661,6 +660,10 @@
             startPhoneInstall();
         } else if (state.view === 'zipPicker') {
             scanStorage();
+        } else if (state.view === 'diagnostics') {
+            showView('settings');
+        } else if (state.view === 'settings') {
+            settings.save();
         }
     }
 
@@ -675,10 +678,10 @@
         }
         if (state.view === 'computer') {
             clearComputer();
-        } else if (state.view === 'phone') {
-            openSystemPicker();
         } else if (state.view === 'zipPicker') {
             showView('phone');
+        } else if (state.view === 'settings') {
+            settings.cancel();
         } else if (state.view === 'progress') {
             goBack();
         }
@@ -690,6 +693,12 @@
         views.zipPicker = el('view-zip-picker');
         views.progress = el('view-progress');
         views.diagnostics = el('view-diagnostics');
+        views.settings = el('view-settings');
+
+        settings = new global.JeemSettings({
+            softkeys: softkeys,
+            exit: function () { showView('diagnostics'); }
+        });
 
         focus.onBack = goBack;
         focus.onActivate = function () {
@@ -733,7 +742,6 @@
                 }
             });
         });
-        el('zip-file').addEventListener('change', handleZipFile);
         el('soft-left').addEventListener('click', leftAction);
         el('soft-center').addEventListener('click', primaryAction);
         el('soft-right').addEventListener('click', secondaryAction);
@@ -742,7 +750,7 @@
             state.serverUrl = localStorage.getItem('jeem.server') || '';
             if (state.serverUrl) el('server-url').value = state.serverUrl;
         } catch (_) { /* Storage may be unavailable. */ }
-        showView('computer');
+        showView('phone');
     }
 
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);

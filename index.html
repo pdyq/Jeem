@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="light" data-accent="purple">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -8,8 +8,10 @@
     <link rel="icon" href="icons/icon-56.png" type="image/png">
     <link rel="stylesheet" href="vendor/kaios-ui/kaios-ui.css">
     <link rel="stylesheet" href="css/app.css">
+    <link rel="stylesheet" href="css/settings.css">
 </head>
-<body>
+<body data-theme="light" data-accent="purple">
+    <script src="js/theme.js"></script>
     <div id="app" class="kai-app jeem-app">
         <header class="kai-header">
             <div id="header-title" class="kai-header-title">Jeem</div>
@@ -42,7 +44,7 @@
                             placeholder="0000">
                     </span>
                 </div>
-                <p id="computer-hint" class="jeem-note jeem-note-pad">Run local/serve.sh on the computer. The code expires after a few minutes.</p>
+                <p id="computer-hint" class="jeem-note jeem-note-pad">Stage a ZIP at jeem.pdyq.fyi, then enter the code here. Codes expire after a few minutes.</p>
             </section>
 
             <section id="view-phone" class="jeem-view" data-view="phone" role="tabpanel" aria-labelledby="tab-phone" hidden>
@@ -55,7 +57,6 @@
                     <span id="package-badge" class="kai-row-badge"></span>
                     <span class="kai-row-chevron" aria-hidden="true">&#8250;</span>
                 </div>
-                <input id="zip-file" type="file" accept=".zip,application/zip" hidden>
             </section>
 
             <section id="view-zip-picker" class="jeem-view" data-view="zipPicker" hidden>
@@ -89,8 +90,8 @@
                     <div class="kai-list-row jeem-info-row">
                         <span class="kai-list-row-text">
                             <span class="kai-list-row-primary">Jeem</span>
-                            <span class="kai-list-row-secondary">Version 1.0.0</span>
                         </span>
+                        <span class="kai-row-badge">Version 1.0.0</span>
                     </div>
                 </div>
             </section>
@@ -101,6 +102,88 @@
                     <p id="progress-detail" class="jeem-progress-detail">Please keep Jeem open.</p>
                     <div class="jeem-progress-track"><div id="progress-fill" class="jeem-progress-fill"></div></div>
                     <p id="progress-hint" class="jeem-note jeem-progress-hint">AppsManager downloads the package from this app.</p>
+                </div>
+            </section>
+
+            <section id="view-settings" class="jeem-view jeem-settings" data-view="settings" hidden>
+                <div id="group-theme" class="kai-list-row setting-group">
+                    <span class="kai-list-row-text">
+                        <span class="kai-list-row-primary">Theme</span>
+                        <select id="theme-select" class="setting-select">
+                            <option value="light">Light</option>
+                            <option value="dark">Dark</option>
+                        </select>
+                    </span>
+                    <span class="kai-row-chevron" aria-hidden="true">&#8250;</span>
+                </div>
+                <div id="group-accent" class="kai-list-row setting-group">
+                    <span class="kai-list-row-text">
+                        <span class="kai-list-row-primary">Accent color</span>
+                        <span id="accent-value" class="setting-select setting-value">Purple</span>
+                        <select id="accent-select" class="accent-select-native" tabindex="-1" aria-hidden="true">
+                            <option value="red">Red</option>
+                            <option value="orange">Orange</option>
+                            <option value="yellow">Yellow</option>
+                            <option value="green">Green</option>
+                            <option value="aqua">Aqua</option>
+                            <option value="blue">Blue</option>
+                            <option value="purple">Purple</option>
+                            <option value="pink">Pink</option>
+                            <option value="monochrome">Monochrome</option>
+                        </select>
+                    </span>
+                    <span id="accent-swatch" class="kai-accent-swatch" data-swatch="purple" aria-hidden="true"></span>
+                    <span class="kai-row-chevron" aria-hidden="true">&#8250;</span>
+                </div>
+                <div id="accent-picker" class="accent-picker-panel" hidden>
+                    <div class="kai-separator">Accent color</div>
+                    <div id="accent-picker-list" class="accent-picker-list" role="listbox" aria-label="Accent color">
+                        <div class="accent-option kai-list-row" data-accent="red" role="option" aria-selected="false">
+                            <span class="kai-accent-swatch" data-swatch="red" aria-hidden="true"></span>
+                            <span class="kai-list-row-primary">Red</span>
+                            <span class="kai-radio-btn" aria-hidden="true"><span class="kai-radio-dot"></span></span>
+                        </div>
+                        <div class="accent-option kai-list-row" data-accent="orange" role="option" aria-selected="false">
+                            <span class="kai-accent-swatch" data-swatch="orange" aria-hidden="true"></span>
+                            <span class="kai-list-row-primary">Orange</span>
+                            <span class="kai-radio-btn" aria-hidden="true"><span class="kai-radio-dot"></span></span>
+                        </div>
+                        <div class="accent-option kai-list-row" data-accent="yellow" role="option" aria-selected="false">
+                            <span class="kai-accent-swatch" data-swatch="yellow" aria-hidden="true"></span>
+                            <span class="kai-list-row-primary">Yellow</span>
+                            <span class="kai-radio-btn" aria-hidden="true"><span class="kai-radio-dot"></span></span>
+                        </div>
+                        <div class="accent-option kai-list-row" data-accent="green" role="option" aria-selected="false">
+                            <span class="kai-accent-swatch" data-swatch="green" aria-hidden="true"></span>
+                            <span class="kai-list-row-primary">Green</span>
+                            <span class="kai-radio-btn" aria-hidden="true"><span class="kai-radio-dot"></span></span>
+                        </div>
+                        <div class="accent-option kai-list-row" data-accent="aqua" role="option" aria-selected="false">
+                            <span class="kai-accent-swatch" data-swatch="aqua" aria-hidden="true"></span>
+                            <span class="kai-list-row-primary">Aqua</span>
+                            <span class="kai-radio-btn" aria-hidden="true"><span class="kai-radio-dot"></span></span>
+                        </div>
+                        <div class="accent-option kai-list-row" data-accent="blue" role="option" aria-selected="false">
+                            <span class="kai-accent-swatch" data-swatch="blue" aria-hidden="true"></span>
+                            <span class="kai-list-row-primary">Blue</span>
+                            <span class="kai-radio-btn" aria-hidden="true"><span class="kai-radio-dot"></span></span>
+                        </div>
+                        <div class="accent-option kai-list-row" data-accent="purple" role="option" aria-selected="false">
+                            <span class="kai-accent-swatch" data-swatch="purple" aria-hidden="true"></span>
+                            <span class="kai-list-row-primary">Purple</span>
+                            <span class="kai-radio-btn" aria-hidden="true"><span class="kai-radio-dot"></span></span>
+                        </div>
+                        <div class="accent-option kai-list-row" data-accent="pink" role="option" aria-selected="false">
+                            <span class="kai-accent-swatch" data-swatch="pink" aria-hidden="true"></span>
+                            <span class="kai-list-row-primary">Pink</span>
+                            <span class="kai-radio-btn" aria-hidden="true"><span class="kai-radio-dot"></span></span>
+                        </div>
+                        <div class="accent-option kai-list-row" data-accent="monochrome" role="option" aria-selected="false">
+                            <span class="kai-accent-swatch" data-swatch="monochrome" aria-hidden="true"></span>
+                            <span class="kai-list-row-primary">Monochrome</span>
+                            <span class="kai-radio-btn" aria-hidden="true"><span class="kai-radio-dot"></span></span>
+                        </div>
+                    </div>
                 </div>
             </section>
         </main>
@@ -125,6 +208,7 @@
     <script src="vendor/fflate.min.js"></script>
     <script src="js/signature-fixture.js"></script>
     <script src="js/ui.js"></script>
+    <script src="js/settings.js"></script>
     <script src="js/zip-manifest.js"></script>
     <script src="js/sign-zip.js"></script>
     <script src="js/update-manifest.js"></script>

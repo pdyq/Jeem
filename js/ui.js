@@ -65,6 +65,7 @@
         this.onEmptyActivate = null;
         this.onActivate = null;
         this.onCenter = null;
+        this.externalKeyHandler = null;
         var self = this;
         document.addEventListener('keydown', function (event) { self.handleKey(event); }, true);
         document.addEventListener('focusin', function (event) {
@@ -199,6 +200,10 @@
 
     FocusManager.prototype.handleKey = function (event) {
         if (event.altKey || event.ctrlKey || event.metaKey) return;
+        if (this.externalKeyHandler) {
+            var handled = this.externalKeyHandler(event);
+            if (handled) return;
+        }
         var key = event.key;
         if (key === 'SoftCenter') {
             if (this.onCenter) {

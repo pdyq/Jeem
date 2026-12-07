@@ -16,3 +16,12 @@ licensed under the MIT License. Copyright (c) 2023 Arjun Barrett.
 `server/sign.py` and the embedded public CMS material are the local test
 fixture described in the Jeem README. The CMS container is copied public
 metadata, not a private key. It is not authentic signing.
+
+## kai-sideload
+
+`local/sign.py` and the local signing/hosting approach are adapted from
+[kai-sideload](https://github.com/Samenal-sys/kai-sideload).
+
+MIT License
+
+Copyright (c) 2026 Samenal-sys
