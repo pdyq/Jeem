@@ -25,6 +25,7 @@ There are two install paths:
 
 ```sh
 cd Jeem
+git submodule update --init   # fetch the relay in server/
 ./local/check.sh
 ./local/build.sh
 ```
@@ -40,7 +41,8 @@ That creates `dist/Jeem-signature-fixture.zip`.
 
 ## Computer flow
 
-The relay lives in the `server/` submodule and runs on port `8002`:
+The relay lives in the `server/` submodule
+([`pdyq/jeem-server`](https://github.com/pdyq/jeem-server)) and runs on port `8002`:
 
 ```sh
 cd server
