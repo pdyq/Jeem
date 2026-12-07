@@ -1,0 +1,350 @@
+html,
+body {
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    background: var(--kai-bg);
+    color: var(--kai-text);
+    font-family: var(--kai-font-ui);
+    -moz-user-select: none;
+    user-select: none;
+}
+
+[hidden] {
+    display: none !important;
+}
+
+button,
+input {
+    font-family: var(--kai-font-ui);
+    box-sizing: border-box;
+}
+
+button {
+    outline: none;
+}
+
+* {
+    text-overflow: ellipsis;
+}
+
+.jeem-app {
+    background: var(--kai-bg);
+}
+
+.jeem-app .kai-list-row {
+    box-sizing: border-box;
+    padding-top: 4px;
+    padding-bottom: 4px;
+}
+
+.jeem-app .kai-list-row-primary {
+    line-height: 1.3;
+}
+
+.jeem-app .kai-list-row-secondary {
+    margin-top: 1px;
+    line-height: 1.35;
+}
+
+.jeem-app .kai-row-badge {
+    max-width: 42%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    line-height: 1.35;
+}
+
+.jeem-tabs .kai-tab {
+    margin: 0;
+    border-top: 0;
+    border-left: 0;
+    border-right: 0;
+    background: transparent;
+    font-family: var(--kai-font-ui);
+    line-height: 1.2;
+    cursor: pointer;
+}
+
+.jeem-tabs .kai-tab:focus {
+    outline: none;
+}
+
+.jeem-main {
+    position: relative;
+    flex: 1 1 auto;
+    min-height: 0;
+    display: flex;
+    background: var(--kai-bg);
+}
+
+.jeem-view {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+}
+
+.jeem-status-bar {
+    flex: 0 0 auto;
+    display: block;
+    min-height: 28px;
+    height: auto;
+    padding: 4px 10px;
+    line-height: 1.4;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.jeem-status-bar.is-bad {
+    color: var(--kai-danger);
+}
+
+.jeem-list {
+    flex: 0 0 auto;
+}
+
+.jeem-row {
+    width: 100%;
+    border: 0;
+    border-bottom: 1px solid var(--kai-border);
+    border-radius: 0;
+    background: var(--kai-surface);
+    color: var(--kai-text);
+    font-family: var(--kai-font-ui);
+    text-align: left;
+    cursor: pointer;
+}
+
+.jeem-row:active {
+    background: var(--kai-highlight-bg);
+}
+
+.jeem-storage-row {
+    gap: 8px;
+}
+
+.jeem-storage-row .kai-list-row-text {
+    gap: 0;
+}
+
+.jeem-storage-row .kai-radio-btn {
+    flex: 0 0 auto;
+}
+
+.jeem-choice-row {
+    cursor: pointer;
+}
+
+.jeem-choice-row .kai-list-row-text {
+    gap: 0;
+}
+
+.jeem-info-list {
+    flex: 1 1 auto;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+}
+
+.jeem-info-row {
+    flex: 1 1 0;
+    height: auto;
+    min-height: 44px;
+}
+
+.jeem-field-row {
+    cursor: pointer;
+}
+
+.jeem-field-row.is-editing {
+    cursor: text;
+}
+
+.jeem-field-row .kai-list-row-text {
+    gap: 0;
+}
+
+.jeem-field-row .kai-list-row-primary {
+    color: var(--kai-text-muted);
+    font-size: var(--kai-font-tertiary);
+    font-weight: 600;
+    line-height: 1.2;
+}
+
+.jeem-input {
+    display: block;
+    width: 100%;
+    height: 23px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    outline: none;
+    background: transparent;
+    color: var(--kai-text);
+    font-size: var(--kai-font-primary);
+    font-weight: 400;
+    line-height: 1.3;
+    text-overflow: ellipsis;
+}
+
+.jeem-input::placeholder {
+    color: var(--kai-text-muted);
+    opacity: 0.65;
+}
+
+.jeem-code {
+    letter-spacing: 0.24em;
+}
+
+.jeem-field-row.is-focused,
+.jeem-field-row:focus-within {
+    background: var(--kai-focus-bg);
+}
+
+.jeem-field-row.is-focused .kai-list-row-primary,
+.jeem-field-row.is-focused .jeem-input,
+.jeem-field-row:focus-within .kai-list-row-primary,
+.jeem-field-row:focus-within .jeem-input {
+    color: var(--kai-focus-text);
+}
+
+.jeem-field-row.is-focused .kai-list-row-primary,
+.jeem-field-row:focus-within .kai-list-row-primary {
+    opacity: 0.85;
+}
+
+.jeem-field-row.is-focused .jeem-input::placeholder,
+.jeem-field-row:focus-within .jeem-input::placeholder {
+    color: var(--kai-focus-text);
+    opacity: 0.7;
+}
+
+.jeem-note {
+    margin: 0;
+    overflow-wrap: anywhere;
+    color: var(--kai-text-muted);
+    font-size: var(--kai-font-tertiary);
+    line-height: 1.35;
+}
+
+.jeem-note-pad {
+    padding: 8px 12px;
+}
+
+.kai-row-badge.is-bad {
+    color: var(--kai-danger);
+}
+
+.kai-list-row.is-focused .kai-row-badge.is-bad {
+    color: var(--kai-focus-text);
+}
+
+.jeem-progress-view {
+    justify-content: center;
+    padding: 16px 14px;
+}
+
+.jeem-progress-body {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.jeem-progress-title {
+    font-size: var(--kai-font-h1);
+    font-weight: 600;
+    line-height: 1.25;
+}
+
+.jeem-progress-detail {
+    margin: 0;
+    color: var(--kai-text-muted);
+    font-size: var(--kai-font-secondary);
+    line-height: 1.35;
+    word-break: break-word;
+}
+
+.jeem-progress-track {
+    height: 8px;
+    margin-top: 4px;
+    border: 1px solid var(--kai-border);
+    background: var(--kai-surface-subtle);
+    overflow: hidden;
+}
+
+.jeem-progress-fill {
+    width: 8%;
+    height: 100%;
+    background: var(--kai-accent);
+    transition: width 0.25s ease;
+}
+
+.jeem-progress-track.is-indeterminate .jeem-progress-fill {
+    width: 36%;
+    animation: jeem-indeterminate 1.2s ease-in-out infinite;
+}
+
+@keyframes jeem-indeterminate {
+    0% { transform: translateX(-110%); }
+    100% { transform: translateX(310%); }
+}
+
+.jeem-progress-hint {
+    margin-top: 2px;
+}
+
+.jeem-softkeys {
+    padding: 0 8px;
+}
+
+.jeem-softkey {
+    border: 0;
+    background: transparent;
+    padding: 0;
+    height: 100%;
+    line-height: 1.4;
+    cursor: pointer;
+    font-family: var(--kai-font-ui);
+}
+
+.jeem-softkey:active {
+    opacity: 0.55;
+}
+
+.jeem-dialog {
+    max-height: 230px;
+}
+
+.jeem-dialog-title {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    line-height: 1.3;
+}
+
+.jeem-dialog-body {
+    white-space: pre-wrap;
+    word-break: break-word;
+    overflow-wrap: anywhere;
+}
+
+.jeem-dialog:focus,
+.jeem-dialog.is-focused {
+    outline: none;
+}
+
+.jeem-info-row .kai-row-badge {
+    color: var(--kai-text-muted);
+}
+
+.jeem-info-row .kai-row-badge.is-good {
+    color: var(--kai-accent-strong);
+}
+
+.jeem-info-row .kai-row-badge.is-bad {
+    color: var(--kai-danger);
+}

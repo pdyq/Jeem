@@ -1,0 +1,5 @@
+dist/
+server/staging/
+__pycache__/
+*.pyc
+.DS_Store

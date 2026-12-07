@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en" data-accent="green">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#0d5c4f">
+    <title>Jeem</title>
+    <link rel="icon" href="icons/icon-56.png" type="image/png">
+    <link rel="stylesheet" href="vendor/kaios-ui/kaios-ui.css">
+    <link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+    <div id="app" class="kai-app jeem-app">
+        <header class="kai-header">
+            <div id="header-title" class="kai-header-title">Jeem</div>
+        </header>
+
+        <nav id="main-tabs" class="kai-tab-bar jeem-tabs" role="tablist" aria-label="Jeem sections">
+            <button id="tab-computer" class="kai-tab is-active" type="button" role="tab" tabindex="-1"
+                data-tab="computer" aria-selected="true" aria-controls="view-computer">Remote</button>
+            <button id="tab-phone" class="kai-tab" type="button" role="tab" tabindex="-1"
+                data-tab="phone" aria-selected="false" aria-controls="view-phone">Phone</button>
+            <button id="tab-diagnostics" class="kai-tab" type="button" role="tab" tabindex="-1"
+                data-tab="diagnostics" aria-selected="false" aria-controls="view-diagnostics">Info</button>
+        </nav>
+
+        <main id="views" class="jeem-main">
+            <section id="view-computer" class="jeem-view" data-view="computer" role="tabpanel" aria-labelledby="tab-computer">
+                <div id="server-row" class="kai-list-row jeem-field-row" data-focusable tabindex="0" role="button">
+                    <span class="kai-list-row-text">
+                        <span class="kai-list-row-primary">Server</span>
+                        <input id="server-url" class="jeem-input" type="url" inputmode="url" readonly tabindex="-1"
+                            autocomplete="off" autocapitalize="off" spellcheck="false"
+                            placeholder="http://192.168.1.10:8765">
+                    </span>
+                </div>
+                <div id="code-row" class="kai-list-row jeem-field-row" data-focusable tabindex="0" role="button">
+                    <span class="kai-list-row-text">
+                        <span class="kai-list-row-primary">Code</span>
+                        <input id="install-code" class="jeem-input jeem-code" type="tel" inputmode="numeric"
+                            maxlength="4" pattern="[0-9]*" autocomplete="off" readonly tabindex="-1"
+                            placeholder="0000">
+                    </span>
+                </div>
+                <p id="computer-hint" class="jeem-note jeem-note-pad">Run local/serve.sh on the computer. The code expires after a few minutes.</p>
+            </section>
+
+            <section id="view-phone" class="jeem-view" data-view="phone" role="tabpanel" aria-labelledby="tab-phone" hidden>
+                <div id="storage-status" class="kai-separator jeem-status-bar">Scanning phone storage...</div>
+                <div id="package-row" class="kai-list-row jeem-choice-row" data-focusable tabindex="0" role="button">
+                    <span class="kai-list-row-text">
+                        <span id="package-title" class="kai-list-row-primary">Choose ZIP</span>
+                        <span id="package-detail" class="kai-list-row-secondary">No package selected</span>
+                    </span>
+                    <span id="package-badge" class="kai-row-badge"></span>
+                    <span class="kai-row-chevron" aria-hidden="true">&#8250;</span>
+                </div>
+                <input id="zip-file" type="file" accept=".zip,application/zip" hidden>
+            </section>
+
+            <section id="view-zip-picker" class="jeem-view" data-view="zipPicker" hidden>
+                <div id="picker-status" class="kai-separator jeem-status-bar">Choose a ZIP package.</div>
+                <div id="picker-list" class="jeem-list" hidden></div>
+            </section>
+
+            <section id="view-diagnostics" class="jeem-view" data-view="diagnostics" role="tabpanel" aria-labelledby="tab-diagnostics" hidden>
+                <div class="jeem-list jeem-info-list">
+                    <div class="kai-list-row jeem-info-row">
+                        <span class="kai-list-row-text">
+                            <span class="kai-list-row-primary">AppsManager</span>
+                            <span class="kai-list-row-secondary">Installs packages</span>
+                        </span>
+                        <span id="diag-apps" class="kai-row-badge">Not checked</span>
+                    </div>
+                    <div class="kai-list-row jeem-info-row">
+                        <span class="kai-list-row-text">
+                            <span class="kai-list-row-primary">Local server</span>
+                            <span class="kai-list-row-secondary">Serves ZIP locally</span>
+                        </span>
+                        <span id="diag-tcp" class="kai-row-badge">Not checked</span>
+                    </div>
+                    <div class="kai-list-row jeem-info-row">
+                        <span class="kai-list-row-text">
+                            <span class="kai-list-row-primary">ZIP + signer</span>
+                            <span class="kai-list-row-secondary">Checks and signs ZIPs</span>
+                        </span>
+                        <span id="diag-tools" class="kai-row-badge">Not checked</span>
+                    </div>
+                    <div class="kai-list-row jeem-info-row">
+                        <span class="kai-list-row-text">
+                            <span class="kai-list-row-primary">Jeem</span>
+                            <span class="kai-list-row-secondary">Version 1.0.5</span>
+                        </span>
+                    </div>
+                </div>
+            </section>
+
+            <section id="view-progress" class="jeem-view jeem-progress-view" data-view="progress" hidden>
+                <div class="jeem-progress-body">
+                    <div id="progress-title" class="jeem-progress-title">Preparing package</div>
+                    <p id="progress-detail" class="jeem-progress-detail">Please keep Jeem open.</p>
+                    <div class="jeem-progress-track"><div id="progress-fill" class="jeem-progress-fill"></div></div>
+                    <p id="progress-hint" class="jeem-note jeem-progress-hint">AppsManager downloads the package from this app.</p>
+                </div>
+            </section>
+        </main>
+
+        <footer class="kai-softkey-bar jeem-softkeys">
+            <button id="soft-left" class="kai-softkey-left jeem-softkey" type="button"></button>
+            <button id="soft-center" class="kai-softkey-center jeem-softkey" type="button"></button>
+            <button id="soft-right" class="kai-softkey-right jeem-softkey" type="button"></button>
+        </footer>
+    </div>
+
+    <div id="toast" class="kai-toast" hidden></div>
+
+    <div id="dialog" class="kai-dialog-backdrop" hidden>
+        <div id="dialog-box" class="kai-dialog jeem-dialog" role="alertdialog" aria-modal="true"
+            aria-labelledby="dialog-title" tabindex="-1" data-focusable>
+            <div id="dialog-title" class="kai-dialog-title">Notice</div>
+            <div id="dialog-body" class="kai-dialog-body"></div>
+        </div>
+    </div>
+
+    <script src="vendor/fflate.min.js"></script>
+    <script src="js/signature-fixture.js"></script>
+    <script src="js/ui.js"></script>
+    <script src="js/zip-manifest.js"></script>
+    <script src="js/sign-zip.js"></script>
+    <script src="js/update-manifest.js"></script>
+    <script src="js/errors.js"></script>
+    <script src="js/apps-manager.js"></script>
+    <script src="js/local-server.js"></script>
+    <script src="js/local-install.js"></script>
+    <script src="js/lan-install.js"></script>
+    <script src="js/device-storage.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>

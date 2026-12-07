@@ -1,0 +1,50 @@
+{
+  "id": "jeem",
+  "name": "Jeem",
+  "short_name": "Jeem",
+  "description": "Install KaiOS application packages from a computer or from this phone.",
+  "start_url": "/index.html",
+  "scope": "/",
+  "display": "fullscreen",
+  "orientation": "portrait",
+  "theme_color": "#0d5c4f",
+  "background_color": "#ffffff",
+  "lang": "en-US",
+  "icons": [
+    {
+      "src": "/icons/icon-56.png",
+      "type": "image/png",
+      "sizes": "56x56"
+    },
+    {
+      "src": "/icons/icon-112.png",
+      "type": "image/png",
+      "sizes": "112x112"
+    }
+  ],
+  "b2g_features": {
+    "origin": "jeem",
+    "display": "Jeem",
+    "version": "1.0.5",
+    "subtitle": "KaiOS package installer",
+    "type": "privileged",
+    "core": true,
+    "categories": ["utilities"],
+    "developer": {
+      "name": "pdyq",
+      "url": "https://github.com/pdyq/Jeem"
+    },
+    "permissions": {
+      "webapps-manage": {},
+      "tcp-socket": {},
+      "external-api": {},
+      "systemXHR": {},
+      "device-storage:sdcard": {
+        "access": "readonly",
+        "description": "Scan phone storage for local ZIP packages"
+      }
+    },
+    "cursor": false,
+    "fullscreen": true
+  }
+}
