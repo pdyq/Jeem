@@ -28,13 +28,12 @@
 
         <main id="views" class="jeem-main">
             <section id="view-computer" class="jeem-view" data-view="computer" role="tabpanel" aria-labelledby="tab-computer">
-                <div id="server-row" class="kai-list-row jeem-field-row" data-focusable tabindex="0" role="button">
+                <div id="source-row" class="kai-list-row jeem-field-row" data-focusable tabindex="0" role="button">
                     <span class="kai-list-row-text">
-                        <span class="kai-list-row-primary">Server</span>
-                        <input id="server-url" class="jeem-input" type="url" inputmode="url" readonly tabindex="-1"
-                            autocomplete="off" autocapitalize="off" spellcheck="false"
-                            placeholder="http://192.168.1.10:8765">
+                        <span class="kai-list-row-primary">Remote install from</span>
+                        <span id="source-value" class="kai-list-row-secondary">jeem.pdyq.fyi</span>
                     </span>
+                    <span class="kai-row-chevron" aria-hidden="true">&#8250;</span>
                 </div>
                 <div id="code-row" class="kai-list-row jeem-field-row" data-focusable tabindex="0" role="button">
                     <span class="kai-list-row-text">
@@ -44,7 +43,29 @@
                             placeholder="0000">
                     </span>
                 </div>
-                <p id="computer-hint" class="jeem-note jeem-note-pad">Stage a ZIP at jeem.pdyq.fyi, then enter the code here. Codes expire after a few minutes.</p>
+                <p id="computer-hint" class="jeem-note jeem-note-pad">Enter the four-digit code from the desktop page. Codes expire after a few minutes.</p>
+            </section>
+
+            <section id="view-source" class="jeem-view" data-view="source" hidden>
+                <div class="kai-separator jeem-status-bar">Remote install from</div>
+                <div id="source-list" class="jeem-list">
+                    <div class="kai-list-row jeem-choice-row" data-focusable tabindex="0" role="button"
+                        data-source="hosted" aria-checked="true">
+                        <span class="kai-list-row-text">
+                            <span class="kai-list-row-primary">jeem.pdyq.fyi</span>
+                            <span class="kai-list-row-secondary">Hosted relay</span>
+                        </span>
+                        <span class="kai-radio-btn is-checked" aria-hidden="true"><span class="kai-radio-dot"></span></span>
+                    </div>
+                    <div class="kai-list-row jeem-choice-row" data-focusable tabindex="0" role="button"
+                        data-source="custom" aria-checked="false">
+                        <span class="kai-list-row-text">
+                            <span class="kai-list-row-primary">Custom</span>
+                            <span class="kai-list-row-secondary">Your own server address</span>
+                        </span>
+                        <span class="kai-radio-btn" aria-hidden="true"><span class="kai-radio-dot"></span></span>
+                    </div>
+                </div>
             </section>
 
             <section id="view-phone" class="jeem-view" data-view="phone" role="tabpanel" aria-labelledby="tab-phone" hidden>
@@ -75,8 +96,8 @@
                     </div>
                     <div class="kai-list-row jeem-info-row">
                         <span class="kai-list-row-text">
-                            <span class="kai-list-row-primary">Local server</span>
-                            <span class="kai-list-row-secondary">Serves ZIP locally</span>
+                            <span class="kai-list-row-primary">Phone server</span>
+                            <span class="kai-list-row-secondary">Serves ZIPs on this phone</span>
                         </span>
                         <span id="diag-tcp" class="kai-row-badge">Not checked</span>
                     </div>
@@ -91,7 +112,7 @@
                         <span class="kai-list-row-text">
                             <span class="kai-list-row-primary">Jeem</span>
                         </span>
-                        <span class="kai-row-badge">Version 1.0.0</span>
+                        <span class="kai-row-badge">Version 1.0.1b</span>
                     </div>
                 </div>
             </section>
@@ -101,7 +122,7 @@
                     <div id="progress-title" class="jeem-progress-title">Preparing package</div>
                     <p id="progress-detail" class="jeem-progress-detail">Please keep Jeem open.</p>
                     <div class="jeem-progress-track"><div id="progress-fill" class="jeem-progress-fill"></div></div>
-                    <p id="progress-hint" class="jeem-note jeem-progress-hint">AppsManager downloads the package from this app.</p>
+                    <p id="progress-hint" class="jeem-note jeem-progress-hint">Keep Jeem open while AppsManager downloads the package.</p>
                 </div>
             </section>
 
@@ -133,6 +154,15 @@
                         </select>
                     </span>
                     <span id="accent-swatch" class="kai-accent-swatch" data-swatch="purple" aria-hidden="true"></span>
+                    <span class="kai-row-chevron" aria-hidden="true">&#8250;</span>
+                </div>
+                <div id="group-server" class="kai-list-row setting-group">
+                    <span class="kai-list-row-text">
+                        <span class="kai-list-row-primary">Custom server</span>
+                        <input id="custom-server" class="jeem-input setting-input" type="url" inputmode="url"
+                            readonly tabindex="-1" autocomplete="off" autocapitalize="off" spellcheck="false"
+                            placeholder="https://example.com:8002">
+                    </span>
                     <span class="kai-row-chevron" aria-hidden="true">&#8250;</span>
                 </div>
                 <div id="accent-picker" class="accent-picker-panel" hidden>

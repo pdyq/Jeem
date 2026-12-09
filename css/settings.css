@@ -31,6 +31,35 @@
     color: var(--kai-text-muted);
 }
 
+.setting-input {
+    color: var(--kai-text-muted);
+    font-size: var(--kai-font-secondary);
+}
+
+.kai-list-row.is-focused .setting-input {
+    color: var(--kai-focus-text);
+}
+
+.setting-group.is-editing {
+    background: var(--kai-focus-bg);
+    border-bottom-color: var(--kai-focus-bg);
+}
+
+.setting-group.is-editing .kai-list-row-primary,
+.setting-group.is-editing .setting-input {
+    color: var(--kai-focus-text);
+}
+
+.setting-group.is-editing .setting-input::placeholder {
+    color: var(--kai-focus-text);
+    opacity: 0.7;
+}
+
+.kai-list-row.is-focused .setting-input::placeholder {
+    color: var(--kai-focus-text);
+    opacity: 0.7;
+}
+
 .setting-group.is-focused .setting-select {
     color: var(--kai-focus-text);
 }

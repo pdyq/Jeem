@@ -15,7 +15,9 @@
         busy: false,
         installPending: false,
         pendingTimer: null,
-        serverUrl: '',
+        source: 'hosted',
+        customServerUrl: '',
+        customReturn: false,
         storageBusy: false,
         storageScanned: false,
         storageFiles: [],
@@ -58,8 +60,75 @@
         return !!(navigator.mozTCPSocket && typeof navigator.mozTCPSocket.listen === 'function');
     }
 
+    function sourceLabel() {
+        if (state.source !== 'custom') return 'jeem.pdyq.fyi';
+        if (!state.customServerUrl) return 'Custom · not set';
+        try {
+            return global.JeemLanInstall.displayHost(state.customServerUrl);
+        } catch (_) {
+            return 'Custom · invalid';
+        }
+    }
+
+    function renderSource() {
+        setText('source-value', sourceLabel());
+        var rows = document.querySelectorAll('#source-list [data-source]');
+        Array.prototype.forEach.call(rows, function (row) {
+            var active = row.getAttribute('data-source') === state.source;
+            row.classList.toggle('is-selected', active);
+            row.setAttribute('aria-checked', active ? 'true' : 'false');
+            var radio = row.querySelector('.kai-radio-btn');
+            if (radio) radio.classList.toggle('is-checked', active);
+        });
+        var input = el('custom-server');
+        if (input && input !== document.activeElement) input.value = state.customServerUrl || '';
+    }
+
+    function loadTargets() {
+        try {
+            var legacy = localStorage.getItem('jeem.server') || '';
+            var source = localStorage.getItem('jeem.source');
+            var custom = localStorage.getItem('jeem.customServer') || '';
+            if (!source && legacy) {
+                if (/jeem\.pdyq\.fyi/i.test(legacy)) {
+                    source = 'hosted';
+                } else {
+                    source = 'custom';
+                    custom = legacy;
+                }
+            }
+            state.source = source === 'custom' ? 'custom' : 'hosted';
+            state.customServerUrl = custom;
+        } catch (_) {
+            state.source = 'hosted';
+            state.customServerUrl = '';
+        }
+    }
+
+    function saveTargets() {
+        try {
+            localStorage.setItem('jeem.source', state.source);
+            localStorage.setItem('jeem.customServer', state.customServerUrl);
+        } catch (_) { /* Storage may be unavailable. */ }
+    }
+
+    function chooseSource(name) {
+        state.source = name === 'custom' ? 'custom' : 'hosted';
+        saveTargets();
+        renderSource();
+        if (state.source === 'custom' && !state.customServerUrl) {
+            state.customReturn = true;
+            showView('settings');
+            if (settings) settings.beginServerEdit();
+            toast.show('Enter your server address');
+            return;
+        }
+        showView('computer');
+    }
+
     function initialFocus(name) {
-        if (name === 'computer') return el('server-row');
+        if (name === 'computer') return el('source-row');
+        if (name === 'source') return document.querySelector('#source-list [data-focusable]');
         if (name === 'phone') return el('package-row');
         if (name === 'zipPicker') return document.querySelector('#picker-list [data-focusable]');
         return null;
@@ -71,7 +140,9 @@
             return;
         }
         if (state.view === 'computer') {
-            softkeys.set({ left: 'Clear', center: 'Edit', right: 'Install' });
+            softkeys.set({ left: 'Clear', center: 'Select', right: 'Install' });
+        } else if (state.view === 'source') {
+            softkeys.set({ left: 'Back', center: 'Select', right: '' });
         } else if (state.view === 'phone') {
             softkeys.set({ left: '', center: 'Open', right: 'Install' });
         } else if (state.view === 'zipPicker') {
@@ -99,6 +170,7 @@
         var title = 'Jeem';
         if (name === 'progress') title = 'Installing';
         else if (name === 'zipPicker') title = 'Choose ZIP';
+        else if (name === 'source') title = 'Remote';
         else if (name === 'settings') title = 'Settings';
         setText('header-title', title);
         renderSoftkeys();
@@ -167,6 +239,9 @@
         if (state.view === 'zipPicker') {
             showView('phone');
         }
+        if (state.view === 'source') {
+            showView('computer');
+        }
     }
 
     function updateProgress(info) {
@@ -224,13 +299,12 @@
     function startComputerInstall() {
         if (state.busy) return;
         if (state.editing) finishEditing();
-        var base = el('server-url').value;
         var code = el('install-code').value;
+        var base;
         try {
-            state.serverUrl = global.JeemLanInstall.normalizeBase(base);
-            el('server-url').value = state.serverUrl;
+            base = global.JeemLanInstall.resolveServer(state.source, state.customServerUrl);
             if (!/^[0-9]{4}$/.test(String(code).trim())) {
-                throw new Error('Enter the four-digit code shown on the computer.');
+                throw new Error('Enter the four-digit code from the desktop page.');
             }
         } catch (error) {
             toast.show(error.message);
@@ -240,15 +314,12 @@
         if (state.pendingTimer) clearTimeout(state.pendingTimer);
         state.pendingTimer = null;
         local.stop();
-        try {
-            localStorage.setItem('jeem.server', state.serverUrl);
-        } catch (_) { /* Storage may be unavailable. */ }
         state.returnView = 'computer';
         state.busy = true;
         showView('progress');
-        setText('progress-hint', 'AppsManager downloads the package from this app.');
-        updateProgress({ title: 'Contacting computer', detail: 'Looking up the four-digit code', percent: 18, indeterminate: true });
-        global.JeemLanInstall.install(state.serverUrl, code, updateProgress).then(function (found) {
+        setText('progress-hint', 'Keep Jeem open while AppsManager downloads the package.');
+        updateProgress({ title: 'Contacting server', detail: 'Looking up the four-digit code', percent: 18, indeterminate: true });
+        global.JeemLanInstall.install(base, code, updateProgress).then(function (found) {
             progressDone('Install requested', found.app + ' was staged. AppsManager is installing it.');
             toast.show('Install requested');
         }).catch(function (error) {
@@ -504,7 +575,6 @@
     }
 
     function clearComputer() {
-        el('server-url').value = state.serverUrl || '';
         el('install-code').value = '';
         focus.refresh();
     }
@@ -532,9 +602,22 @@
         row.classList.remove('is-editing');
         if (input) {
             input.readOnly = true;
-            if (input.id === 'server-url') state.serverUrl = input.value;
+            if (input.id === 'custom-server') {
+                state.customServerUrl = String(input.value || '').trim();
+                saveTargets();
+                renderSource();
+            }
         }
-        focus.focusElement(row);
+        if (row.closest && row.closest('#view-settings')) {
+            if (settings) settings.updateHighlight();
+        } else {
+            focus.focusElement(row);
+        }
+        if (state.customReturn) {
+            state.customReturn = false;
+            showView('computer');
+            return;
+        }
         renderSoftkeys();
     }
 
@@ -543,7 +626,11 @@
         var input = state.editing.querySelector('input');
         if (!input) return;
         input.value = '';
-        if (input.id === 'server-url') state.serverUrl = '';
+        if (input.id === 'custom-server') {
+            state.customServerUrl = '';
+            saveTargets();
+            renderSource();
+        }
         try { input.focus(); } catch (_) { /* Ignore focus errors. */ }
     }
 
@@ -635,7 +722,14 @@
             return;
         }
         if (state.view === 'computer') {
-            enterEdit(focus.items[focus.index] || el('server-row'));
+            var activeRow = focus.items[focus.index];
+            if (activeRow && activeRow.id === 'source-row') {
+                showView('source');
+                return;
+            }
+            enterEdit(activeRow || el('code-row'));
+        } else if (state.view === 'source') {
+            if (focus.items.length) focus.activate();
         } else if (state.view === 'phone') {
             openZipPicker();
         } else if (state.view === 'zipPicker') {
@@ -678,6 +772,8 @@
         }
         if (state.view === 'computer') {
             clearComputer();
+        } else if (state.view === 'source') {
+            showView('computer');
         } else if (state.view === 'zipPicker') {
             showView('phone');
         } else if (state.view === 'settings') {
@@ -689,6 +785,7 @@
 
     function init() {
         views.computer = el('view-computer');
+        views.source = el('view-source');
         views.phone = el('view-phone');
         views.zipPicker = el('view-zip-picker');
         views.progress = el('view-progress');
@@ -697,7 +794,15 @@
 
         settings = new global.JeemSettings({
             softkeys: softkeys,
-            exit: function () { showView('diagnostics'); }
+            exit: function () { showView('diagnostics'); },
+            enterEdit: enterEdit,
+            isEditing: function () { return !!state.editing; },
+            getCustomServer: function () { return state.customServerUrl; },
+            setCustomServer: function (value) {
+                state.customServerUrl = value;
+                saveTargets();
+                renderSource();
+            }
         });
 
         focus.onBack = goBack;
@@ -727,13 +832,18 @@
                 if (name) showView(name);
             });
         });
-        el('server-row').addEventListener('click', function () { enterEdit(el('server-row')); });
+        el('source-row').addEventListener('click', function () { showView('source'); });
+        Array.prototype.forEach.call(document.querySelectorAll('#source-list [data-source]'), function (row) {
+            row.addEventListener('click', function () {
+                chooseSource(row.getAttribute('data-source'));
+            });
+        });
         el('code-row').addEventListener('click', function () { enterEdit(el('code-row')); });
         el('package-row').addEventListener('click', openZipPicker);
-        ['server-url', 'install-code'].forEach(function (id) {
+        ['install-code', 'custom-server'].forEach(function (id) {
             var input = el(id);
             input.addEventListener('input', function () {
-                if (id === 'server-url') state.serverUrl = input.value;
+                if (id === 'custom-server') state.customServerUrl = input.value.trim();
             });
             input.addEventListener('keydown', function (event) {
                 if (event.key === 'Enter' || event.key === 'Escape') {
@@ -746,10 +856,8 @@
         el('soft-center').addEventListener('click', primaryAction);
         el('soft-right').addEventListener('click', secondaryAction);
         global.addEventListener('beforeunload', function () { local.stop(); });
-        try {
-            state.serverUrl = localStorage.getItem('jeem.server') || '';
-            if (state.serverUrl) el('server-url').value = state.serverUrl;
-        } catch (_) { /* Storage may be unavailable. */ }
+        loadTargets();
+        renderSource();
         showView('phone');
     }
 

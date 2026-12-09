@@ -3,7 +3,7 @@
   "origin": "jeem",
   "name": "Jeem",
   "short_name": "Jeem",
-  "description": "Install KaiOS application packages from a computer or from this phone.",
+  "description": "Install KaiOS application packages from a relay or from this phone.",
   "start_url": "/index.html",
   "scope": "/",
   "display": "fullscreen",
@@ -26,7 +26,7 @@
   "b2g_features": {
     "origin": "jeem",
     "display": "Jeem",
-    "version": "1.0.0",
+    "version": "1.0.1b",
     "subtitle": "KaiOS package installer",
     "type": "privileged",
     "core": true,

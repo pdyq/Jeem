@@ -11,7 +11,7 @@
         ERR_MANIFEST_MISSING: 'The package has no manifest.webmanifest or manifest.webapp.',
         ERR_MANIFEST_TOO_LARGE: 'The package manifest is larger than 1 MiB.',
         ERR_MANIFEST_INVALID: 'The package manifest is not a valid app manifest.',
-        ERR_TOO_LARGE: 'The package exceeds the 32 MiB in-app limit. Use the computer flow for larger apps.',
+        ERR_TOO_LARGE: 'The package exceeds the 32 MiB in-app limit. Use the Remote flow for larger apps.',
         ERR_SIGNATURE: 'The local signature test fixture could not be applied to this ZIP.',
         ERR_DEPENDENCY: 'A required local component is missing from this build.'
     };
@@ -26,7 +26,7 @@
         var code = error && error.code;
         if (code && MESSAGES[code]) {
             return {
-                title: stage === 'lan' ? 'Computer install failed' : 'Phone install failed',
+                title: stage === 'lan' ? 'Remote install failed' : 'Phone install failed',
                 message: MESSAGES[code],
                 detail: describe(error)
             };
@@ -37,7 +37,7 @@
                 return {
                     title: 'AppsManager could not install the app',
                     message: text,
-                    detail: 'The package was served locally. Check the Diagnostics screen and firmware compatibility.'
+                    detail: 'Check the Diagnostics screen and firmware compatibility.'
                 };
             }
         }
@@ -45,19 +45,19 @@
         if (/failed to fetch|networkerror|load failed|ns_error|connection refused/i.test(message)) {
             return {
                 title: 'Network request failed',
-                message: 'The phone could not reach the URL. Check that the computer address is correct and both devices are on the same Wi-Fi.',
+                message: 'The phone could not reach the server. Check the Remote install address and your connection.',
                 detail: message
             };
         }
         if (/tcp|loopback|moztcpsocket|port could not|socket/i.test(message)) {
             return {
-                title: 'Local server unavailable',
-                message: 'This firmware did not allow Jeem to open a loopback HTTP server. Use the computer flow.',
+                title: 'Phone server unavailable',
+                message: 'This firmware did not allow Jeem to open a loopback HTTP server. Use the Remote flow instead.',
                 detail: message
             };
         }
         return {
-            title: stage === 'lan' ? 'Computer install failed' : 'Install failed',
+            title: stage === 'lan' ? 'Remote install failed' : 'Install failed',
             message: message,
             detail: ''
         };

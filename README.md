@@ -3,8 +3,8 @@
 <img src="icons/logo.png" width="128" height="128" alt="Jeem logo">
 
 Jeem is a KaiOS 3 package sideloader for portrait QVGA phones. It installs an
-application ZIP kept on the phone, or one staged from a computer, by talking to
-the phone's `AppsManager` service directly. It does not invoke `appscmd`,
+application ZIP kept on the phone, or one staged on a relay it can reach, by
+talking to the phone's `AppsManager` service directly. It does not invoke `appscmd`,
 Sideload, or Flipfull.
 
 The hosted installer and staging page is **[jeem.pdyq.fyi](https://jeem.pdyq.fyi)**.
@@ -16,7 +16,7 @@ The hosted installer and staging page is **[jeem.pdyq.fyi](https://jeem.pdyq.fyi
 <table>
   <tr>
     <td align="center"><img src="docs/screenshots/phone.png" width="240" alt="Phone tab with local ZIP packages" /><br /><sub>Phone</sub></td>
-    <td align="center"><img src="docs/screenshots/remote.png" width="240" alt="Remote tab with server address and code" /><br /><sub>Remote</sub></td>
+    <td align="center"><img src="docs/screenshots/remote.png" width="240" alt="Remote tab with an install source and code" /><br /><sub>Remote</sub></td>
     <td align="center"><img src="docs/screenshots/picker.png" width="240" alt="Choose ZIP list" /><br /><sub>Choose ZIP</sub></td>
   </tr>
   <tr>
@@ -28,20 +28,22 @@ The hosted installer and staging page is **[jeem.pdyq.fyi](https://jeem.pdyq.fyi
 
 ## Features
 
-- Two install paths: from a ZIP on the phone, or from a computer through the
-  [Jeem relay](https://jeem.pdyq.fyi).
+- Two install paths: from a ZIP on the phone, or through a relay — the hosted
+  one at [jeem.pdyq.fyi](https://jeem.pdyq.fyi) or your own.
 - **Phone** tab: automatically scans the phone's `sdcard` DeviceStorage volumes
   for `.zip` files, lists them in a full-screen picker, validates the root
   `manifest.webmanifest`, applies the test signature fixture when needed, and
   serves the package from a short-lived loopback HTTP server.
-- **Remote** tab: looks up a four-digit code staged on the relay and installs
-  the package through AppsManager over the local network.
+- **Remote** tab: choose where installs come from — `jeem.pdyq.fyi` or a
+  custom server you set in Settings — then look up a four-digit code and install
+  the package through AppsManager, over whatever network reaches that server.
 - **Info** tab: checks AppsManager, the loopback server, and the ZIP/signing
   tools, and opens Settings.
-- Settings screen with light and dark themes and nine accent colors: red,
-  orange, yellow, green, aqua, blue, purple, pink, and monochrome. Theme changes
-  preview immediately; accent changes open a swatch picker, and Save persists
-  both.
+- Settings screen with a **Custom server** address, light and dark themes, and
+  nine accent colors: red, orange, yellow, green, aqua, blue, purple, pink, and
+  monochrome. Theme changes preview immediately; accent changes open a swatch
+  picker, and Save persists both. The custom address is saved as soon as you
+  finish editing it.
 - Native QVGA layout for 240x320 KaiOS 3.x devices, with a focus model driven
   by softkeys and the D-pad.
 
@@ -73,19 +75,22 @@ The relay can also be run locally; see [`server/README.md`](server/README.md).
 
 ## Install a package
 
-### From the computer
+### From a relay
 
-1. Connect the computer and phone to the same Wi-Fi network.
-2. On the computer, open **[jeem.pdyq.fyi](https://jeem.pdyq.fyi)** (or run the
-   relay locally; see below).
-3. Drop an application ZIP on the page and select **Stage package**.
-4. Note the **address** and four-digit **code**.
-5. On the phone, open **Jeem** and go to the **Remote** tab. Enter the address
-   and code, then press **Install**.
+1. Stage the ZIP on a relay. The hosted site needs its staging token; a relay
+   you run yourself accepts uploads from your own network.
+2. Note the four-digit **code**.
+3. On the phone, open **Jeem** and go to the **Remote** tab.
+4. **Remote install from** defaults to `jeem.pdyq.fyi`. Choose **Custom** to use
+   your own relay, then set its address in **Settings → Custom server**.
+5. Enter the code and press **Install**.
 
-Codes last ten minutes by default. The relay applies the same test signature
-fixture as the app. The phone talks to the relay's LAN address, so both devices
-must be on the same network for this path.
+Codes last ten minutes by default and staged packages are never written to disk
+by the relay. The relay applies the same test signature fixture as the app.
+
+A hosted relay or any relay behind a tunnel works from any network. A relay you
+run on a laptop is only reachable from the same network unless you expose it
+yourself.
 
 ### From the phone
 
@@ -102,10 +107,10 @@ must be on the same network for this path.
 
 The scanner uses `device-storage:sdcard`. If a ZIP on internal storage is
 missing from the list, move it to a volume the firmware exposes as `sdcard`, or
-use the computer flow. The app must remain open while the package downloads.
+use the Remote flow. The app must remain open while the package downloads.
 The local server is stopped when you leave Jeem, when an install fails, or after
 a short grace period following success. The initial in-app limit is 32 MiB of
-uncompressed contents; larger packages should use the computer flow.
+uncompressed contents; larger packages should use the Remote flow.
 
 The loopback server uses the legacy `navigator.mozTCPSocket.listen` API. Some
 firmware builds do not expose it or do not grant `tcp-socket`; the **Info** tab
@@ -120,8 +125,8 @@ not a security boundary. Stop the server when finished.
   permissions.
 - Python 3.10 or newer for the build/sign scripts and relay.
 - Node.js is only needed for the JavaScript tests.
-- The phone and computer must reach each other over the same network for the
-  computer flow.
+- A relay you host yourself must be reachable from the phone; a relay behind a
+  tunnel is not limited to the same network.
 
 ## Build and check
 
@@ -146,13 +151,17 @@ That writes `dist/Jeem-signature-fixture.zip`.
 | --- | --- | --- | --- | --- |
 | Phone | - | Open ZIP list | Install | - |
 | Choose ZIP | Back | Select | Rescan | Phone |
-| Remote | Clear | Edit field | Install | - |
+| Remote | Clear | Select | Install | - |
+| Remote source | Back | Select | - | Remote |
 | Info | - | Check | Settings | - |
 | Settings | Back | Select | Save | cancel |
+| Settings editing | Back | Done | Clear | - |
 | Accent color | Back | Select | - | close picker |
 
 Left/Right switch the Remote, Phone, and Info tabs. Up/Down move in lists. In the
-Remote tab, OK edits the focused field; Enter finishes editing.
+Remote tab, OK opens the install-source picker on the first row and edits the
+code on the second. Custom server addresses are edited in Settings; Enter or
+Done finishes editing.
 
 ## Structure
 
@@ -160,7 +169,8 @@ Remote tab, OK edits the focused field; Enter finishes editing.
 - `js/` — classic IIFE modules loaded in dependency order by `index.html`:
   - `js/theme.js` — theme/accent persistence, applied before app boot.
   - `js/ui.js` — focus manager, softkeys, toast, and dialog.
-  - `js/settings.js` — Settings navigation, accent picker, save, and cancel.
+  - `js/settings.js` — Settings navigation, custom server, accent picker,
+    save, and cancel.
   - `js/zip-manifest.js` — ZIP reading and manifest validation.
   - `js/sign-zip.js` — in-app test signature fixture.
   - `js/update-manifest.js` — update manifest construction.
@@ -168,7 +178,7 @@ Remote tab, OK edits the focused field; Enter finishes editing.
   - `js/apps-manager.js` — AppsManager service client.
   - `js/local-server.js` — loopback HTTP server.
   - `js/local-install.js` — phone-local validation, signing, serving, and install.
-  - `js/lan-install.js` — relay lookup and computer-flow install.
+  - `js/lan-install.js` — server resolution, relay lookup, and remote install.
   - `js/device-storage.js` — DeviceStorage ZIP discovery.
   - `js/app.js` — app orchestration, screen switching, and key routing.
 - `icons/` — generated KaiOS launcher assets.
@@ -228,7 +238,8 @@ There is no `device-storage:apps` request.
 
 The JavaScript tests validate the SHA-1 fixture, manifest parsing, ZIP signing,
 idempotent already-signed handling, stable update paths, loopback HTTP serving,
-and DeviceStorage ZIP discovery through both KaiOS async and legacy cursors.
+server-address resolution, and DeviceStorage ZIP discovery through both KaiOS
+async and legacy cursors.
 The relay has its own tests in `server/tests`.
 
 Device validation is still required for `mozTCPSocket.listen` and loopback

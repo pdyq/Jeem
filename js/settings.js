@@ -7,8 +7,10 @@
         this.navItems = [];
         this.currentIndex = 0;
 
+        this.elGroupServer = document.getElementById('group-server');
         this.elGroupTheme = document.getElementById('group-theme');
         this.elGroupAccent = document.getElementById('group-accent');
+        this.elServerInput = document.getElementById('custom-server');
         this.elThemeSelect = document.getElementById('theme-select');
         this.elAccentSelect = document.getElementById('accent-select');
         this.elAccentValue = document.getElementById('accent-value');
@@ -39,6 +41,9 @@
     };
 
     JeemSettings.prototype.hydrate = function () {
+        if (this.elServerInput && this.ctx && this.ctx.getCustomServer) {
+            this.elServerInput.value = this.ctx.getCustomServer() || '';
+        }
         if (global.JeemTheme) {
             if (this.elThemeSelect) this.elThemeSelect.value = global.JeemTheme.getTheme();
             if (this.elAccentSelect) this.elAccentSelect.value = global.JeemTheme.getAccent();
@@ -74,7 +79,7 @@
     };
 
     JeemSettings.prototype.setupNavigation = function () {
-        this.navItems = [this.elGroupTheme, this.elGroupAccent].filter(Boolean);
+        this.navItems = [this.elGroupTheme, this.elGroupAccent, this.elGroupServer].filter(Boolean);
         this.currentIndex = 0;
         this.updateHighlight();
     };
@@ -171,10 +176,19 @@
         return true;
     };
 
+    JeemSettings.prototype.beginServerEdit = function () {
+        this.navItems.forEach(function (el) { el.classList.remove('is-focused'); });
+        if (this.ctx && this.ctx.enterEdit) this.ctx.enterEdit(this.elGroupServer);
+    };
+
     JeemSettings.prototype.activate = function () {
         var activeGroup = this.navItems[this.currentIndex];
         if (activeGroup === this.elGroupAccent) {
             this.openAccentPicker();
+            return;
+        }
+        if (activeGroup === this.elGroupServer) {
+            this.beginServerEdit();
             return;
         }
         var control = activeGroup.querySelector('select');
@@ -202,6 +216,9 @@
     };
 
     JeemSettings.prototype.handleKeyDown = function (event) {
+        if (this.ctx && this.ctx.isEditing && this.ctx.isEditing()) {
+            return false;
+        }
         if (this.accentPickerOpen) {
             return this.handleAccentPickerKeyDown(event);
         }
@@ -224,7 +241,9 @@
             this.updateHighlight();
         } else if (event.key === 'Enter' || event.key === 'SoftCenter') {
             event.preventDefault();
-            if (activeGroup === this.elGroupAccent) {
+            if (activeGroup === this.elGroupServer) {
+                this.beginServerEdit();
+            } else if (activeGroup === this.elGroupAccent) {
                 this.openAccentPicker();
             } else {
                 var control = activeGroup.querySelector('select');

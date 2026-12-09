@@ -9,4 +9,5 @@ done
 node tests/test-sign.js
 node tests/test-local-server.js
 node tests/test-device-storage.js
+node tests/test-lan-install.js
 python3 -m py_compile local/sign.py tools/generate_icons.py tools/generate_signature_js.py
