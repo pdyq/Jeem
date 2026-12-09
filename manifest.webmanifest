@@ -26,7 +26,7 @@
   "b2g_features": {
     "origin": "jeem",
     "display": "Jeem",
-    "version": "1.0.1b",
+    "version": "1.0.1",
     "subtitle": "KaiOS package installer",
     "type": "privileged",
     "core": true,
